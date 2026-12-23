@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Smudge</title>
+<link rel="icon" type="image/png" href="icon-180.png"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Smudge">
+<meta name="description" content="Chomp the whole line before the gator chomps you.">
+<meta property="og:title" content="Smudge"><meta property="og:description" content="Chomp the whole line before the gator chomps you."><meta property="og:url" content="https://thisaijourney.github.io/smudge/"><meta property="og:image" content="https://thisaijourney.github.io/smudge/icon-512.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Fredoka:wght@500;600&display=swap">
+<style>
+:root{color-scheme:light;--sun:#f0cf5e;--ink:#1d1a16;--blue:#2b5fd9}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--sun);color:var(--ink);font:500 17px/1.4 Fredoka,"Arial Rounded MT Bold",system-ui,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+h1,h2,.big{font-family:"Dela Gothic One",Fredoka,"Arial Black",sans-serif;font-weight:400;line-height:1.05;margin:0}
+button{font:600 17px/1 Fredoka,"Arial Rounded MT Bold",system-ui,sans-serif;color:inherit;border:0;background:none;cursor:pointer;min-height:44px;touch-action:manipulation}
+button:focus-visible{outline:4px solid var(--blue);outline-offset:3px}
+.pill{background:var(--ink);color:#fff;border-radius:99px;padding:0 26px;min-height:54px;font-size:19px}
+.pill:active{transform:translateY(2px)}
+.st{fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}.st.on{fill:currentColor}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#home{min-height:100%;padding:max(20px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
+#home>*{max-width:1120px;margin-inline:auto}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);align-items:center;gap:20px}
+.hero h1{font-size:clamp(44px,8vw,84px)}
+.hero p{font-size:19px;max-width:26ch;margin:12px 0 20px}
+.hero svg{width:100%;display:block;overflow:visible}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.grid button{display:block;text-align:left;padding:12px 14px 14px;border-radius:6px 6px 26px 6px;transition:transform .15s}
+.grid button:hover{transform:translateY(-4px) rotate(-1deg)}
+.grid svg.map{display:block;width:100%;margin:4px 0 8px}
+.grid .big{font-size:24px;display:flex;justify-content:space-between;align-items:center}
+.grid .nm{display:block;line-height:1.2}
+.stars{display:inline-flex;gap:2px}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.hero{grid-template-columns:minmax(0,1fr);gap:4px}.hero svg{grid-row:1}}
+</style>
+<style>
+#home h2{font-size:26px;margin:34px auto 12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+#home h2 small{font:600 17px Fredoka,"Arial Rounded MT Bold",system-ui,sans-serif}
+#modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:22px}
+#modes button{text-align:left;padding:18px 20px 20px;border-radius:6px 6px 32px 6px;line-height:1.3;color:#fff;background:#1f7365}
+#modes button:nth-child(1){background:#1d1a16}#modes button:nth-child(3){background:#fff;color:var(--ink)}
+#modes b{display:block;font:400 22px/1.15 "Dela Gothic One",Fredoka,"Arial Black",sans-serif;margin-bottom:6px}
+#hats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+#hats button{background:#fff6d3;border-radius:22px;padding:8px 6px 12px;line-height:1.2}
+#hats button[aria-pressed=true]{box-shadow:0 0 0 4px var(--ink)}
+#hats button:disabled{opacity:.6;cursor:default}#hats button:disabled svg{filter:grayscale(1)}
+#hats svg{width:min(100%,120px);display:block;margin:auto}
+@media(max-width:760px){#modes{grid-template-columns:minmax(0,1fr)}#hats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#mult{border-radius:99px;padding:2px 12px;background:var(--ink);color:#fff;transition:transform .15s;min-width:44px;text-align:center}
+#mult.hot{background:#e0283f}#mult.bump{transform:scale(1.5)}
+#dang{position:absolute;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 90px 24px #d0142e}
+#goals{list-style:none;margin:12px 0 14px;padding:0;text-align:left;display:grid;gap:6px;width:max-content;max-width:100%;margin-inline:auto}
+#goals li{display:flex;gap:10px;align-items:center;color:#6b655c}#goals li svg{color:#c9c2b5;flex:none}#goals li.on{color:var(--ink)}#goals li.on svg{color:#e0a100}
+#pts{font-size:44px;margin-top:8px}
+#tools{position:absolute;left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center}
+#tools .alt{background:#fff;color:var(--ink)}
+</style>
+<main id="home">
+  <section class="hero">
+    <div>
+      <h1>Smudge</h1>
+      <p>Chomp the whole line before the gator chomps you.</p>
+      <button class="pill" id="play">Play</button>
+    </div>
+    <svg viewBox="0 0 640 320" role="img" aria-label="Smudge the baby hippo eating a winding line">
+      <path d="M20 250C70 90 150 60 190 150S250 290 330 215" fill="none" stroke="#1d1a16" stroke-opacity=".1" stroke-width="40" stroke-linecap="round"/>
+      <path d="M345 200C400 130 380 40 460 40S560 130 500 180S470 290 620 262" fill="none" stroke="#1d1a16" stroke-width="13" stroke-linecap="round"/>
+      <g fill="#1d1a16"><circle cx="150" cy="122" r="5"/><circle cx="176" cy="172" r="4"/><circle cx="196" cy="226" r="6"/><circle cx="232" cy="262" r="4"/><circle cx="268" cy="276" r="6"/><circle cx="310" cy="262" r="4"/><circle cx="92" cy="106" r="4"/></g>
+      <g id="rub" transform="translate(176 92) rotate(-14 90 90) scale(1.25)"></g>
+    </svg>
+  </section>
+  <section id="modes" aria-label="More ways to play">
+    <button id="daily"><b>Daily Line</b><span id="dtx"></span></button>
+    <button id="endless"><b>Endless</b><span id="etx"></span></button>
+    <button id="mine"><b>Draw your own</b><span id="mtx"></span></button>
+  </section>
+  <h2>Levels <small id="tot"></small></h2>
+  <section id="grid" class="grid" aria-label="Levels 1 to 10"></section>
+  <h2>The swamp</h2>
+  <section id="grid2" class="grid" aria-label="Levels 11 to 20"></section>
+  <h2>Smudge's hats</h2>
+  <section id="hats"></section>
+</main>
+
+<style>
+#game{position:fixed;inset:0;display:flex;flex-direction:column;touch-action:none;overscroll-behavior:none}
+#bar{display:flex;align-items:center;gap:6px;padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 4px max(12px,env(safe-area-inset-left))}
+#bar button{width:48px;height:48px;display:grid;place-items:center;border-radius:50%;flex:none}
+#bar button:active{background:#0002}
+#bar svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#ttl{flex:1;font-size:clamp(14px,2.6vw,26px)}
+#stat{display:flex;align-items:center;gap:10px;font-size:19px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#cv{flex:1;min-height:0;width:100%;display:block;touch-action:none;cursor:grab}
+#hint{position:absolute;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));text-align:center;pointer-events:none;padding:0 20px;font-size:18px}
+#win{position:absolute;inset:0;display:grid;place-items:center;padding:20px;background:#1d1a1640}
+#card{background:#fff;color:var(--ink);border-radius:10px 10px 44px 10px;padding:26px 30px 28px;text-align:center;width:min(400px,100%);animation:pop .35s cubic-bezier(.2,1.5,.5,1)}
+@keyframes pop{from{transform:scale(.7) rotate(-4deg)}}
+#card h2{font-size:34px}
+#card .stars{gap:8px;margin:14px 0 8px;color:#e0a100}#card .stars svg{width:52px;height:52px}
+#card p{margin:0 0 18px}
+#card div.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+#again,#copy{padding:0 18px;min-height:54px}
+</style>
+<section id="game" hidden>
+  <header id="bar">
+    <button id="back" aria-label="All levels"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button>
+    <h2 id="ttl"></h2>
+    <div id="stat"><span id="score">0</span><span id="mult">x1</span></div>
+    <button id="redo" aria-label="Restart level"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5"/></svg></button>
+    <button id="snd" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="wav" d="M17 9a4 4 0 0 1 0 6"/></svg></button>
+  </header>
+  <canvas id="cv" aria-label="Game board. Drag the hippo along the line."></canvas>
+  <div id="dang"></div>
+  <div id="hint" role="status"></div>
+  <div id="tools" hidden><button class="pill" id="use">Play it</button><button class="pill alt" id="fresh">Draw a new one</button></div>
+  <div id="win" hidden><div id="card" role="dialog" aria-label="Level complete">
+    <h2 id="wt"></h2><div class="big" id="pts"></div><ul id="goals"></ul><p id="wp"></p>
+    <div class="row"><button class="pill" id="next"></button><button id="copy">Copy result</button><button id="again">Play again</button></div>
+  </div></div>
+</section>
+
+<script>
+{
+const $=i=>document.getElementById(i), W=1000, H=620, STEP=3;
+
+/* ---------- Hats, unlocked with stars ---------- */
+const HATS=[{name:'No hat',need:0,art:''},
+{name:'Party hat',need:6,art:'<path d="M72 25L97 -18L112 26Q92 33 72 25Z" fill="#ff5d8f"/><circle cx="97" cy="-18" r="7" fill="#ffd23e"/><circle cx="90" cy="16" r="4" fill="#ffd23e"/><circle cx="100" cy="4" r="4" fill="#ffd23e"/>'},
+{name:'Ball cap',need:14,art:'<path d="M110 18Q138 16 144 28Q128 32 108 30Z" fill="#a81e30"/><path d="M64 28Q66 0 91 0Q115 2 115 28Q90 34 64 28Z" fill="#e0283f"/><circle cx="91" cy="0" r="4" fill="#a81e30"/>'},
+{name:'Sunflower',need:24,art:[0,1,2,3,4,5,6,7].map(i=>`<ellipse cx="96" cy="-3" rx="7" ry="13" transform="rotate(${i*45} 96 14)" fill="#ffc21f"/>`).join('')+'<circle cx="96" cy="14" r="10" fill="#6b3d17"/>'},
+{name:'Cowboy hat',need:36,art:'<path d="M70 22Q66 -14 82 -12Q92 -4 102 -12Q118 -14 114 22Z" fill="#a8692f"/><path d="M70 12L114 12L114 22L70 22Z" fill="#5c3414"/><path d="M42 12Q92 34 142 12Q138 32 92 34Q46 32 42 12Z" fill="#bd7a3a"/>'},
+{name:'Crown',need:50,art:'<path d="M68 28L62 -8L80 8L92 -16L104 8L122 -8L116 28Q92 35 68 28Z" fill="#ffc21f"/><circle cx="92" cy="18" r="5" fill="#e0283f"/><circle cx="76" cy="17" r="4" fill="#2b5fd9"/><circle cx="108" cy="17" r="4" fill="#2b5fd9"/>'}];
+const outline=b=>`<g stroke="#ffffff" stroke-width="10" stroke-linejoin="round">${b.replace(/(fill|stroke)="#\w+"/g,'$1="#ffffff"').replace(/stroke-width="[\d.]+"/g,'stroke-width="17"')}</g>${b}`;
+const HBOX='-14 -46 196 201',GBOX='-12 -22 236 150';
+const pic=(art,box=HBOX)=>{const i=new Image(),[,,w,h]=box.split(' ').map(Number);i.src='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w*3}" height="${h*3}" viewBox="${box}">${art}</svg>`);return i};
+const hippo=(open,sad,hat=0)=>{
+  const u=-24*open,d=17*open,q=a=>{const t=a*Math.PI/180;return (82+58*Math.cos(t)).toFixed(1)+' '+(86+58*Math.sin(t)).toFixed(1)};
+  const body=`<path d="M10 76Q-3 68 2 58" fill="none" stroke="#7c72b3" stroke-width="7" stroke-linecap="round"/>
+<rect x="28" y="106" width="20" height="28" rx="9" fill="#7c72b3"/><rect x="72" y="106" width="20" height="28" rx="9" fill="#7c72b3"/>
+<ellipse cx="50" cy="86" rx="44" ry="37" fill="#9c92d0"/><path d="M12 104A44 37 0 0 0 90 100Q50 116 12 104Z" fill="#f3b6cb"/>
+<rect x="12" y="104" width="21" height="31" rx="10" fill="#9c92d0"/><rect x="56" y="104" width="21" height="31" rx="10" fill="#9c92d0"/>
+<path d="M74 82L${q(u-4)}A58 58 0 0 1 ${q(d+6)}L74 94Z" fill="#a31f3d"/>
+<g transform="rotate(${d} 82 86)"><ellipse cx="112" cy="90" rx="27" ry="8" fill="#ff8fa8"/><rect x="118" y="77" width="9" height="16" rx="4" fill="#ffffff"/><rect x="131" y="78" width="9" height="15" rx="4" fill="#ffffff"/><path d="M74 88Q110 98 146 88Q150 111 114 111Q76 112 74 88Z" fill="#8a80c2"/></g>
+<g transform="rotate(${u} 82 86)"><circle cx="66" cy="28" r="11" fill="#7c72b3"/><circle cx="67" cy="29" r="5.5" fill="#f3b6cb"/>
+<path d="M52 60Q52 24 86 24Q108 24 116 42Q156 38 158 68Q159 93 128 93L84 95Q52 92 52 60Z" fill="#9c92d0"/>
+<path d="M116 42Q156 38 158 68Q159 93 128 93Q108 93 104 74Q102 52 116 42Z" fill="#b7aee2"/>
+<circle cx="90" cy="25" r="11" fill="#9c92d0"/><circle cx="91" cy="26" r="5.5" fill="#f3b6cb"/>
+<ellipse cx="131" cy="51" rx="4" ry="5" fill="#5a4f92"/><ellipse cx="146" cy="53" rx="3.5" ry="5" fill="#5a4f92"/><ellipse cx="82" cy="74" rx="10" ry="7" fill="#f3a3bd"/>
+${sad?'<path d="M82 43l15 15m0-15l-15 15" fill="none" stroke="#1d1a16" stroke-width="5.5" stroke-linecap="round"/>':'<ellipse cx="91" cy="52" rx="9.5" ry="11" fill="#ffffff"/><circle cx="94" cy="53" r="7" fill="#1d1a16"/><circle cx="96.500" cy="50" r="2.600" fill="#ffffff"/>'}${HATS[hat].art}</g>`;
+  return outline(body);
+};
+/* The gator, side view facing right. */
+const gator=o=>{ const u=-22*o,d=12*o,body=`<path d="M70 58Q30 56 6 18Q-2 62 34 84Q52 94 78 92Z" fill="#3f8a3c"/><path d="M34 50L40 34L52 53L62 38L70 54L84 38L90 52L102 40L108 54Z" fill="#2c6a2c"/>
+<rect x="52" y="82" width="18" height="24" rx="8" fill="#2f7330"/><rect x="100" y="82" width="18" height="24" rx="8" fill="#2f7330"/><ellipse cx="80" cy="72" rx="50" ry="25" fill="#4fa34a"/><path d="M36 82Q80 104 122 82Q112 99 80 99Q48 98 36 82Z" fill="#e4efa6"/><rect x="38" y="84" width="18" height="24" rx="8" fill="#4fa34a"/><rect x="86" y="84" width="18" height="24" rx="8" fill="#4fa34a"/>
+<path d="M112 66L${(118+78*Math.cos((u+8)*Math.PI/180)).toFixed(1)} ${(66+78*Math.sin((u+8)*Math.PI/180)).toFixed(1)}L${(118+78*Math.cos((d+6)*Math.PI/180)).toFixed(1)} ${(66+78*Math.sin((d+6)*Math.PI/180)).toFixed(1)}Z" fill="#8f1a33"/>
+<g transform="rotate(${d} 118 66)"><path d="M134 74L139 62L145 74L152 62L158 74L165 62L171 74L178 62L184 74Z" fill="#ffffff"/><path d="M108 72L192 72Q202 84 188 88Q146 94 112 90Z" fill="#3f8a3c"/></g>
+<g transform="rotate(${u} 118 66)"><path d="M138 64L144 77L150 64L157 77L163 64L170 77L176 64L183 77L189 64Z" fill="#ffffff"/><path d="M100 70Q96 32 122 30Q142 30 148 46Q172 50 194 48Q208 52 202 68Z" fill="#4fa34a"/><circle cx="124" cy="32" r="14" fill="#4fa34a"/><circle cx="127" cy="32" r="9.5" fill="#fff3a0"/><ellipse cx="130" cy="32" rx="3" ry="7" fill="#1d1a16"/><path d="M112 22L138 27" fill="none" stroke="#2c6a2c" stroke-width="6" stroke-linecap="round"/><circle cx="193" cy="53" r="3.5" fill="#2c6a2c"/></g>`;
+  return outline(body);
+};
+const JAW=[0,.2,.4,.6,.8,1];
+let homeJaw=4;
+
+/* ---------- Levels ----------
+   pts: points on a 1000 x 620 board. The line curves smoothly through them; "|" makes a sharp corner.
+   r: reach of the bite. Smaller is harder. */
+const gen=(n,f)=>Array.from({length:n+1},(_,i)=>f(i/n).join()).join(' ');
+const sketch=s=>s.replace(/(\d+),(\d+)/g,(_,x,y)=>((x-187)/2.022).toFixed(1)+','+((y-215)/2.022+8).toFixed(1));
+const TIPS={pepper:'Grab a hot pepper to toast the gator.',mudy:'Mud is slow going. Ease through it or you will slip.',gate:'Wait for the striped gates to lift.',blink:'This line flickers. Keep it in mind.',sway:'The board drifts. Drift with it.',ahead:'Look now! Once you start, you only see what is just ahead.'};
+const ORIGINAL='409,478 385,545 360,612 330,685 308,740 310,775 345,801 405,791 445,830 462,895 435,942 385,960 335,1013 300,1080 268,1165 259,1250 285,1315 330,1357 415,1368 500,1345 590,1287 650,1207 685,1120 687,1078 660,1067 625,1087 560,1152 505,1199 460,1211 420,1185 406,1130 425,1065 480,1010 550,965 605,895 632,805 615,740 550,675 512,605 545,558 620,520 690,445 750,360 810,323 915,302 1010,326 1090,345 1200,392 1290,442 1329,510 1300,558 1225,572 1100,556 1000,516 900,505 820,540 770,605 738,680 750,748 790,788 870,797 980,763 1100,726 1195,712 1265,740 1290,815 1270,895 1215,970 1130,1025 1010,1053 920,1025 850,967 795,900 735,874 685,892 640,942 600,985 550,1020 495,1077 490,1115 515,1129 545,1120 575,1078 620,1030 685,972 745,950 780,985 796,1060 798,1115 780,1165 745,1225 736,1300 765,1345 865,1366 940,1335 985,1265 997,1185 1020,1135 1070,1124 1150,1101 1225,1101 1285,1072 1380,965 1450,840 1474,745 1450,690 1370,645 1310,635 1225,614 1183,620 | 1280,595 1335,562 1390,550 1440,495 1456,440 1440,385 1405,340 1400,295 1440,288 1530,315 1610,355 1635,395 1605,445 1555,505 1550,555 1590,592 1645,603 1700,580 1745,525 1775,450 1800,405 1820,362 1870,343 1940,339 1995,370 2025,430 2000,490 1960,520 1890,563 1800,598 1700,642 1625,690 1602,745 1630,790 1690,818 1760,821 1830,803 1900,750 1960,680 2010,640 2075,629 2120,655 2127,700 2110,780 2080,865 2025,915 1945,940 1870,946 1795,957 1730,937 1660,897 1610,879 1560,900 1515,960 1500,1010 1535,1060 1590,1090 1617,1140 1617,1200 1590,1270 1530,1318 1450,1336 1370,1335 1280,1349 1242,1325 1255,1265 1290,1205 1325,1136 | 1240,1172 1120,1213 1085,1265 1062,1320 1080,1352 1180,1387 1215,1388 1270,1401 1345,1402 1450,1383 1535,1379 1610,1400 1680,1404 1710,1387 1730,1362 1805,1310';
+const LEVELS=[
+{name:'Warm up',tip:'Put your pencil or finger on Smudge, then follow the line.',bg:'#f0cf5e',ink:'#1d1a16',r:38,pts:'90,330 240,240 410,320 570,400 740,320 910,260'},
+{name:'Rolling hills',tip:'Swing wide to grab watermelons. Clean munching builds your combo.',bg:'#ff9d7a',ink:'#3a1020',r:36,pts:'90,470 200,190 350,450 500,160 650,460 800,170 910,430'},
+{name:'Zigzag',tip:'Look behind you! Keep moving or the gator will catch up.',bg:'#8fd3f0',ink:'#10264f',r:35,pts:'90,170 | 260,450 | 420,180 | 580,450 | 740,180 | 910,450'},
+{name:'Castle wall',bg:'#d9b8f2',ink:'#37164f',r:33,pts:'90,470 | 220,470 | 220,190 | 400,190 | 400,430 | 580,430 | 580,150 | 760,150 | 760,470 | 910,470'},
+{name:'Switchback',bg:'#ffb3c4',ink:'#5a0f2c',r:31,pts:'90,120 300,112 550,118 820,120 905,210 820,300 550,308 300,302 175,308 90,400 175,492 400,505 650,498 910,500'},
+{name:'Loop the loop',bg:'#f4e9d2',ink:'#c2371f',r:30,pts:gen(64,t=>{const a=t*Math.PI*8;return[100+800*t+92*Math.sin(a),310+145*Math.cos(a)]})},
+{name:'Snail shell',bg:'#e9a13b',ink:'#3b1c0a',r:29,pts:gen(60,t=>{const a=Math.PI+t*Math.PI*6,r=265-222*t;return[500+1.5*r*Math.cos(a),310+r*Math.sin(a)]})},
+{name:'Hairpins',bg:'#2f4fb5',ink:'#ffffff',r:27,pts:'85,310 120,110 165,95 200,180 215,470 255,530 300,470 310,230 350,170 395,230 405,490 445,545 490,480 500,150 540,85 585,150 590,380 630,440 675,380 680,190 720,130 765,190 775,480 815,540 860,470 880,300 915,200'},
+{name:'Spaghetti',bg:'#d8412f',ink:'#fff0c9',r:26,pts:'90,500 150,280 300,120 500,90 660,180 660,360 520,500 330,520 210,420 260,270 430,240 620,300 780,450 880,530 925,440 850,340 690,430 560,400 640,190 780,90 910,170'},
+{name:'The original',bg:'#f0cf5e',ink:'#1d1a16',r:24,pts:sketch(ORIGINAL)},
+/* The swamp: each one adds something new */
+{name:'Pepper patch',bg:'#ffd9a0',ink:'#7a1712',r:30,pepper:1,tip:TIPS.pepper,pts:gen(48,t=>[90+820*t,310+(60+165*t)*Math.sin(t*Math.PI*7)])},
+{name:'Mudslide',bg:'#bfe3a6',ink:'#2d3a12',r:30,mudy:1,tip:TIPS.mudy,pts:'90,100 330,95 560,130 600,240 480,310 250,290 120,370 170,490 380,530 620,500 760,390 720,220 790,110 890,170 900,350 880,520'},
+{name:'Gatekeeper',bg:'#5b3fa0',ink:'#ffe9a8',r:30,gate:1,tip:TIPS.gate,pts:'90,120 | 330,120 | 330,300 | 120,300 | 120,500 | 520,500 | 520,140 | 720,140 | 720,480 | 900,480 | 900,200'},
+{name:'Flicker',bg:'#241f3d',ink:'#ffe27a',r:31,blink:1,tip:TIPS.blink,pts:gen(50,t=>{const a=-2.7+t*5.7;return[500+400*Math.sin(a),310-205*Math.sin(2*a)]})},
+{name:'Adrift',bg:'#2f94b8',ink:'#ffffff',r:32,sway:1,tip:TIPS.sway,pts:'110,480 130,220 280,130 400,250 390,430 520,500 630,390 610,200 740,120 860,230 850,420 890,500'},
+{name:'In the dark',bg:'#14241f',ink:'#b9f27c',r:31,ahead:1,tip:TIPS.ahead,pts:gen(54,t=>{const a=t*Math.PI*5,r=35+215*t;return[500+1.6*r*Math.cos(a),310+r*Math.sin(a)]})},
+{name:'Muddy gates',bg:'#e2b07a',ink:'#40200c',r:29,mudy:1,gate:1,tip:'Mud and gates together. Take a breath.',pts:'90,520 130,200 210,95 290,200 300,420 380,520 460,420 470,200 550,95 630,200 640,420 720,520 800,420 810,200 880,110'},
+{name:'Sea flower',bg:'#f49ac1',ink:'#4a0d3a',r:28,sway:1,pepper:1,tip:'A drifting flower, with peppers.',pts:gen(80,t=>{const a=Math.PI+t*Math.PI*1.9,r=185+75*Math.cos(5*a);return[500+1.6*r*Math.cos(a),310+r*Math.sin(a)]})},
+{name:'Night shift',bg:'#1b2a55',ink:'#ff9ec0',r:28,blink:1,gate:1,tip:'It flickers and it has gates.',pts:gen(80,t=>{const a=t*Math.PI*10;return[95+810*t+70*Math.sin(a),310+190*Math.cos(a)]})},
+{name:'Gator country',bg:'#c93a2b',ink:'#fff0c9',r:26,pepper:1,mudy:1,gate:1,tip:'The original, flipped, with everything in it. Good luck.',pts:sketch(ORIGINAL).replace(/(-?[\d.]+),/g,(_,x)=>(1000-x).toFixed(1)+',')}
+];
+
+/* Turn points into an evenly spaced trail of dots (centripetal Catmull-Rom). */
+function trail(str){
+  const raw=[]; let last=null;
+  for(const part of str.split('|')){
+    const p=part.trim().split(' ').map(q=>q.split(',').map(Number)); if(last)p.unshift(last); last=p[p.length-1];
+    for(let i=0;i<p.length-1;i++){
+      const b=p[i],c=p[i+1],a=p[i-1]||[2*b[0]-c[0],2*b[1]-c[1]],d=p[i+2]||[2*c[0]-b[0],2*c[1]-b[1]];
+      const k=(u,v)=>Math.sqrt(Math.hypot(u[0]-v[0],u[1]-v[1]))||.01, t1=k(a,b),t2=t1+k(b,c),t3=t2+k(c,d);
+      for(let j=0;j<40;j++){
+        const t=t1+(t2-t1)*j/40, m=(u,v,s,e)=>[0,1].map(n=>u[n]*(e-t)/(e-s)+v[n]*(t-s)/(e-s));
+        const A=m(a,b,0,t1),B=m(b,c,t1,t2),C=m(c,d,t2,t3);
+        raw.push(m(m(A,B,0,t2),m(B,C,t1,t3),t1,t2));
+      }
+    }
+  }
+  raw.push(last);
+  const out=[raw[0]]; let q=raw[0];
+  for(const p of raw){ let d; while((d=Math.hypot(p[0]-q[0],p[1]-q[1]))>=STEP){ q=[q[0]+(p[0]-q[0])*STEP/d,q[1]+(p[1]-q[1])*STEP/d]; out.push(q);} }
+  out.push(last); return out;
+}
+/* ---------- Seeded random, so the Daily Line is the same for everyone ---------- */
+const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const hash=s=>[...s].reduce((h,c)=>Math.imul(h^c.charCodeAt(0),16777619),2166136261);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+
+const gap=(p,x,y)=>Math.hypot(p[0]-x,p[1]-y);
+
+/* ---------- Watermelons, peppers, mud and gates ---------- */
+function beside(l,i,out){       // a spot just off the path, on whichever side has more room
+  const P=l.path,a=P[Math.max(0,i-4)],b=P[Math.min(P.length-1,i+4)],d=Math.hypot(b[0]-a[0],b[1]-a[1])||1; let best=null,bs=-1;
+  for(const s of[1,-1]){ const x=P[i][0]-(b[1]-a[1])/d*s*out,y=P[i][1]+(b[0]-a[0])/d*s*out; let m=999;
+    if(y<26||y>H-26||(!l.endless&&(x<26||x>W-26)))m=0; else for(let j=Math.max(0,i-1500);j<Math.min(P.length,i+1500);j+=5)if(Math.abs(j-i)>45)m=Math.min(m,gap(P[j],x,y));
+    if(m>bs){bs=m;best=[x,y]} }
+  return best;
+}
+function furnish(l,rnd){
+  const n=l.path.length,put=(t,i)=>{const [x,y]=beside(l,i,l.r*1.25);l.items.push({t,i,x,y})}; l.items=[]; l.mud=[]; l.gates=[];
+  if(l.endless){ // spread along the run, nastier further on
+    for(let i=l.from+150,k=1;i<n-100;i+=130+Math.floor(rnd()*90),k++){ put(k%7===4?'pepper':'melon',i); if(k>5&&k%4===2)l.gates.push({i:i+60,ph:rnd()*2}) }
+    return l;
+  }
+  for(const f of[.24,.52,.8])put('melon',Math.round(n*(f+(rnd()-.5)*.08)));
+  if(l.pepper)for(const f of[.38,.67])put('pepper',Math.round(n*f));
+  if(l.mudy)for(const f of[.3,.6])l.mud.push([Math.round(n*f),Math.round(n*f+75)]);
+  if(l.gate)for(const f of n>900?[.17,.44,.72,.9]:[.3,.6,.88])l.gates.push({i:Math.round(n*f),ph:rnd()*2});
+  return l;
+}
+LEVELS.forEach((l,i)=>{ l.path=trail(l.pts); l.kind='level'; l.id=i; l.speed=i<2?0:i<10?118+(i-2)*6:145+(i-10)*6; furnish(l,rng(i+7)) });
+
+function dailyLevel(day=today()){
+  const rnd=rng(hash('smudge'+day)),cells=[]; for(let c=0;c<5;c++)for(let q=0;q<3;q++)cells.push([c,q]);
+  let cur=cells.splice(Math.floor(rnd()*3),1)[0]; const seq=[cur];
+  while(cells.length&&seq.length<13){ const near=cells.map((c,i)=>[Math.max(Math.abs(c[0]-cur[0]),Math.abs(c[1]-cur[1]))+rnd()*.7,i]).sort((a,b)=>a[0]-b[0]); cur=cells.splice(near[0][1],1)[0]; seq.push(cur) }
+  const pal=[['#8fd3f0','#10264f'],['#ff9d7a','#3a1020'],['#2f4fb5','#ffffff'],['#f4e9d2','#c2371f'],['#d9b8f2','#37164f'],['#1f7365','#eaffd0']][Math.floor(rnd()*6)],extra=['pepper','mudy','gate','blink','sway'][Math.floor(rnd()*5)];
+  const l={kind:'daily',id:'daily',day,name:'Daily Line',bg:pal[0],ink:pal[1],r:28,speed:160,[extra]:1,tip:TIPS[extra],pts:seq.map(([c,q])=>(110+c*195+(rnd()-.5)*70).toFixed()+','+(115+q*195+(rnd()-.5)*70).toFixed()).join(' ')};
+  l.path=trail(l.pts); return furnish(l,rnd);
+}
+function endlessLevel(seed=Math.random()*1e9){
+  const rnd=rng(seed),p=['40,310','170,310','300,310']; let x=300,y=310;
+  for(let i=0;i<700;i++){ const w=Math.min(1,.35+i/60); x+=95+rnd()*60; const ny=310+(rnd()*2-1)*210*w; y=Math.abs(ny-y)<50?620-ny:ny; p.push(x.toFixed()+','+Math.max(95,Math.min(525,y)).toFixed()) }
+  const l={kind:'endless',id:'endless',endless:1,name:'Endless',bg:'#1f7365',ink:'#eaffd0',r:33,speed:1,pts:p.join(' '),tip:'The board never stops moving. Stay ahead of the gator!'};
+  l.path=trail(l.pts); l.from=l.path.findIndex(q=>q[0]>=330); return furnish(l,rnd);
+}
+function mineLevel(){ const l={kind:'mine',id:'mine',name:'Your line',bg:'#ffffff',ink:'#1d1a16',r:27,speed:150,pts:save.mine}; l.path=trail(l.pts); return furnish(l,rng(hash(save.mine))) }
+
+/* ---------- Saved progress ---------- */
+let save={stars:{},best:{},score:{},got:{},mute:false,hat:0,endless:0,daily:null,days:0,mine:''};
+try{Object.assign(save,JSON.parse(localStorage.getItem('smudge.v1')||'{}'))}catch{}
+const keep=()=>{try{localStorage.setItem('smudge.v1',JSON.stringify(save))}catch{}};
+const star=(on,s=18)=>`<svg class="st${on?' on':''}" width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.6l-5.9 3.2 1.2-6.6L2.5 9.6l6.6-.9z"/></svg>`;
+const stars=(n,s)=>[1,2,3].map(i=>star(i<=n,s)).join('');
+const fmt=t=>t<60?t.toFixed(1)+'s':Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+const num=n=>Math.round(n).toLocaleString('en-US'), total=()=>LEVELS.reduce((a,_,i)=>a+(save.stars[i]||0),0);
+
+let CHOMP=[],DIZZY,homeKids=[];
+function dress(){ CHOMP=JAW.map(o=>pic(hippo(o,0,save.hat))); DIZZY=pic(hippo(.7,1,save.hat)); $('rub').innerHTML=JAW.map((o,i)=>`<g visibility="${i===4?'visible':'hidden'}">${hippo(o,0,save.hat)}</g>`).join(''); homeKids=[...$('rub').children]; homeJaw=4 }
+const GATOR=JAW.map(o=>pic(gator(o),GBOX));
+
+function home(){
+  settle(); $('game').hidden=true; $('home').hidden=false; document.body.style.background=''; L=null;
+  const card=i=>{const l=LEVELS[i];return`<button data-l="${i}" style="background:${l.bg==='#f0cf5e'?'#fff3c4':l.bg};color:${l.ink}" aria-label="Level ${i+1}, ${l.name}, ${save.stars[i]||0} of 3 stars"><span class="big">${i+1}<span class="stars">${stars(save.stars[i]||0)}</span></span><svg class="map" viewBox="20 20 960 595"><polyline points="${l.path.filter((_,j)=>j%5===0).map(p=>p.map(Math.round).join()).join(' ')}" fill="none" stroke="currentColor" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="nm">${l.name}</span></button>`};
+  $('grid').innerHTML=LEVELS.slice(0,10).map((_,i)=>card(i)).join(''); $('grid2').innerHTML=LEVELS.slice(10).map((_,i)=>card(i+10)).join('');
+  const n=LEVELS.findIndex((_,i)=>!save.stars[i]); $('play').textContent=n<0?'Play again':n?'Play level '+(n+1):'Play'; $('play').dataset.l=Math.max(0,n);
+  $('tot').textContent=total()+' of '+LEVELS.length*3+' stars';
+  const d=save.daily?.day===today()?save.daily:null; $('dtx').textContent=d?`Today's score: ${num(d.score)}. Play again for practice.`:'A new line every day. Your first try is the one that counts.';
+  $('etx').textContent=save.endless?`Your best: ${num(save.endless)}. How far can you get?`:'The board never stops and the gator is right behind you.';
+  $('mtx').textContent=save.mine?'Play the line you made, or draw a new one.':'Sketch a line, then see who can survive it.';
+  hats();
+}
+function hats(){ const t=total(); $('hats').innerHTML=HATS.map((h,i)=>`<button data-h="${i}" aria-pressed="${save.hat===i}" ${t<h.need?'disabled':''}><svg viewBox="26 -46 140 164" aria-hidden="true">${hippo(.3,0,i)}</svg>${t<h.need?h.need+' stars':h.name}</button>`).join('') }
+
+/* ---------- Sound ---------- */
+let AC,noise,lastBite=0,lastBeat=0;
+function wake(){
+  if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); noise=AC.createBuffer(1,AC.sampleRate,AC.sampleRate); const d=noise.getChannelData(0); for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1 }catch{AC=null} }
+  if(AC&&AC.state!=='running')AC.resume().catch(()=>{});
+}
+function hiss(freq,len,vol){ if(!AC||save.mute)return; const t=AC.currentTime,s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain(); s.buffer=noise; f.type='bandpass'; f.frequency.value=freq; f.Q.value=1.2; g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.001,t+len); s.connect(f).connect(g).connect(AC.destination); s.start(t,Math.random()*(.9-Math.min(.8,len)),len+.02) }
+function bite(){ const now=performance.now(); if(now-lastBite<95)return; lastBite=now; hiss(700+Math.random()*700,.075,.32); tone(150+mult()*22,0,.07,'sine',75) }
+function tone(f,at,len,type='triangle',to=f){
+  if(!AC||save.mute)return; const t=AC.currentTime+at,o=AC.createOscillator(),g=AC.createGain(); o.type=type;
+  o.frequency.setValueAtTime(f,t); o.frequency.exponentialRampToValueAtTime(to,t+len); g.gain.setValueAtTime(.16,t); g.gain.exponentialRampToValueAtTime(.001,t+len); o.connect(g).connect(AC.destination); o.start(t); o.stop(t+len);
+}
+
+/* ---------- Game state ----------
+   Distances along the line are counted in dots, STEP units apart. */
+const cv=$('cv'),cx=cv.getContext('2d'); const calm=matchMedia('(prefers-reduced-motion:reduce)');
+let L=null,head=0,shown=0,far=0,slips=0,secs=0,running=false,done='',on=false,pid=null,ptype='',rx=0,ry=0,px=0,py=0,lastSlip=-9,ang=0,face=1,side=1,chew=0,jaw=0,bits=[],pops=[],R=30,tall=false,sc=1,ox=0,oy=0,prev=0,
+  g=0,gOut=false,gAng=0,gFace=1,gStun=0,gPop=0,camX=0,camY=0,score=0,clean=0,melons=0,mudQ=0,endAt=0,stroke=[],hot=0;
+const MULT=[[2200,5],[1200,3],[500,2],[0,1]], mult=()=>MULT.find(m=>clean>=m[0])[1];
+const open=q=>(secs+q.ph)%2.2<1.3;
+
+function start(l){
+  wake(); settle(); L=l; const n=l.path?.length||0; head=shown=far=l.from||0; slips=secs=score=clean=melons=chew=jaw=gStun=gPop=camX=camY=hot=0; running=on=gOut=false; done=''; pid=null; bits=[]; pops=[]; g=0; mudQ=30; lastSlip=-9e9; R=l.r; stroke=[];
+  for(const i of l.items||[])i.got=false;
+  $('home').hidden=true; $('game').hidden=false; $('win').hidden=true; $('tools').hidden=true; $('stat').hidden=l.kind==='draw'; document.body.style.background=l.bg; $('game').style.cssText=`background:${l.bg};color:${l.ink}`;
+  $('ttl').textContent=(l.kind==='level'?l.id+1+'. ':'')+l.name; $('wav').style.opacity=save.mute?0:1; $('dang').style.opacity=0; stat(); size(); $('hint').textContent=l.tip||'';
+  if(n){ const a=flip(...l.path[head]),b=flip(...l.path[head+8]); ang=gAng=Math.atan2(b[1]-a[1],b[0]-a[0]); side=face=gFace=Math.cos(ang)<0?-1:1 }
+}
+let lastMult=1;
+function stat(){ $('score').textContent=num(score); const m=mult(),e=$('mult'); if(m!==lastMult){ e.textContent='x'+m; e.classList.toggle('hot',m>1); if(m>lastMult){ e.classList.add('bump'); setTimeout(()=>e.classList.remove('bump'),180); [0,1,2].forEach(i=>tone(330*m**.5*(1+i*.25),i*.06,.16)); pop('x'+m+'!',...L.path[head]) } lastMult=m } }
+function size(){
+  if(!L)return; const w=cv.clientWidth,h=cv.clientHeight,d=Math.min(devicePixelRatio||1,2.5); cv.width=w*d; cv.height=h*d; tall=h>w;
+  const a=tall?H:W,b=tall?W:H; sc=Math.min(w/a,h/b); ox=(w-a*sc)/2; oy=(h-b*sc)/2; sc*=d; ox*=d; oy*=d;
+}
+/* On a tall screen the board is flipped so the line runs top to bottom. */
+const flip=(x,y)=>tall?[y,x]:[x,y];
+const raw=e=>{const r=cv.getBoundingClientRect(),d=cv.width/r.width;return[(e.clientX-r.left)*d,(e.clientY-r.top)*d]};
+const board=(x,y)=>{const [a,b]=flip((x-ox)/sc,(y-oy)/sc);return[a+camX,b+camY]};
+const rest=()=>Math.max(0,Math.round(shown-L.r*.9/STEP));
+function pop(s,x,y){ pops.push({s,x,y,t:0}) }
+function crumb(p){ bits.push({x:p[0]+(Math.random()-.5)*R*1.6,y:p[1]+(Math.random()-.5)*R*1.6,l:2+Math.random()*2.8,vx:0,vy:0}); if(bits.length>200)bits.shift() }
+
+function touch(x,y){            // one small step of the hippo
+  const P=L.path; px=x; py=y; if(done)return;
+  if(!on){ if(gap(P[head],x,y)>R*1.15)return; on=true; if(!running){running=true;$('hint').textContent=''} }
+  const from=head;
+  while(head<P.length-1&&gap(P[head+1],x,y)<=R){
+    if(L.gates.some(q=>q.i===head+1&&!open(q)))break;
+    if(L.mud.some(m=>head>=m[0]&&head<m[1])){ if(mudQ<STEP)break; mudQ-=STEP }
+    head++;
+  }
+  for(const i of L.items)if(!i.got&&Math.abs(i.i-head)<55&&gap([i.x,i.y],x,y)<R*.72){ i.got=true;
+    if(i.t==='melon'){ melons++; const p=100*mult(); score+=p; pop('+'+p,i.x,i.y); tone(520,0,.1,'triangle',900); hiss(1800,.12,.3) }
+    else { gStun=2.6; hot=2.6; pop(gOut||L.endless?'Hot! Gator toasted':'Hot!',i.x,i.y); hiss(500,.6,.5); tone(200,0,.5,'sawtooth',620) } stat() }
+  if(head>from){
+    shown=head; const c=Math.floor(chew/40); chew+=(head-from)*STEP; if(Math.floor(chew/40)>c)bite(); if(Math.random()<.14)crumb(P[from]);
+    if(head>far){ const u=(head-far)*STEP; far=head; clean+=u; score+=u/10*mult(); stat() }
+    if(head>=P.length-1)finish('win'); return;
+  }
+  for(let i=head;i>=Math.max(0,head-45);i--)if(gap(P[i],x,y)<=R*1.1)return;
+  on=false; slips++; lastSlip=performance.now(); head=Math.max(L.from||0,head-22); if(clean>=500)pop('Combo lost',x,y); clean=0; tone(330,0,.28,'square',90); stat();
+  if(slips===1)$('hint').textContent='Slipped! Some line grew back. Pick up again at Smudge.';
+}
+function glide(x,y){ const x0=px,y0=py,n=Math.max(1,Math.ceil(Math.hypot(x-x0,y-y0)/3)); for(let i=1;i<=n&&!done;i++)touch(x0+(x-x0)*i/n,y0+(y-y0)*i/n) }
+
+function step(dt){              // everything that moves by itself
+  if(!L||L.kind==='draw')return;
+  if(shown>head)shown=Math.max(head,shown-90*dt);
+  for(const p of pops)p.t+=dt; pops=pops.filter(p=>p.t<1);
+  if(done){ endAt+=dt; if(done==='win')for(const b of bits){b.vy+=1500*dt;b.x+=(tall?b.vy:b.vx)*dt;b.y+=(tall?b.vx:b.vy)*dt} return }
+  if(!running)return;
+  secs+=dt; mudQ=Math.min(36,mudQ+175*dt); gStun=Math.max(0,gStun-dt); hot=Math.max(0,hot-dt);
+  if(L.sway){ const k=Math.min(1,secs/2); camX=k*24*Math.sin(secs*1.5); camY=k*17*Math.sin(secs*2.1) }
+  if(L.endless)camX+=Math.min(330,85+secs*2.4)*(gStun?.3:1)*dt;
+  if(pid!==null)glide(...board(rx,ry)); if(done)return;
+  const P=L.path;
+  if(L.endless){ gOut=true; gPop=1; while(g<head&&P[Math.floor(g)+1]?.[0]<camX+45)g++; if(P[head][0]<camX+45+R*1.9)return finish('lose') }
+  else if(L.speed){
+    if(!gOut&&secs>1.8&&head*STEP>R*4.5){gOut=true;tone(95,0,.5,'sawtooth',55)}
+    if(gOut){ gPop=Math.min(1,gPop+dt*3); const d=(head-g)*STEP; let v=L.speed*(d>900?2.4:d>480?1.6:1); if(L.mud.some(m=>g>=m[0]&&g<m[1]))v*=.6; if(!gStun)g+=v*dt/STEP; if((head-g)*STEP<R*1.9)return finish('lose') }
+  }
+}
+const danger=()=>!gOut||done?0:Math.max(0,1-((L.endless?P0():(head-g)*STEP)-R*1.9)/170), P0=()=>L.path[head][0]-camX-45;
+
+/* ---------- End of a run ---------- */
+function settle(){ // leaving a Daily run part way still counts as the day's try
+  if(L?.kind==='daily'&&running&&!done&&save.daily?.day!==L.day){ save.daily={day:L.day,score:Math.round(score),n:0,win:false}; save.days++; keep() } }
+function finish(how){
+  if(how==='win'){ score+=slips?0:250; stat() }
+  done=how; on=false; endAt=0; pid=null; $('hint').textContent=''; $('dang').style.opacity=0; const l=L,win=how==='win',pts=Math.round(score),before=total();
+  if(win){ [523,659,784,1047].forEach((f,i)=>tone(f,i*.1,.35)); tone(150,.62,.3,'sawtooth',62); if(!calm.matches)for(const b of bits){b.vx=(Math.random()-.5)*900;b.vy=-Math.random()*700-100} }
+  else { hiss(300,.25,.6); tone(220,.05,.5,'sawtooth',60) }
+  const goals=[[win,'Finished the line'],[win&&melons>=3,`Watermelons: ${melons} of 3`],[win&&!slips,slips?`Slips: ${slips}`:'No slips']], n=goals.filter(q=>q[0]).length; let note='',old;
+  if(l.kind==='level'){ old=save.score[l.id]||0; if(win){ save.got[l.id]=(save.got[l.id]||0)|goals.reduce((a,q,i)=>a|(q[0]?1<<i:0),0); save.stars[l.id]=Math.max(save.stars[l.id]||0,[1,2,4].filter(b=>save.got[l.id]&b).length); if(save.best[l.id]==null||secs<save.best[l.id])save.best[l.id]=secs } if(pts>old){save.score[l.id]=pts; if(old)note='New best score!'} else note='Your best is '+num(old)+'.' }
+  if(l.kind==='endless'){ old=save.endless; if(pts>old){save.endless=pts;note=old?'New best! It was '+num(old)+'.':'That\'s the score to beat.'} else note='Your best is '+num(old)+'.' }
+  if(l.kind==='daily'){ if(save.daily?.day!==l.day){ save.daily={day:l.day,score:pts,n,win}; save.days++; note=`That's your score for today. Daily Lines played: ${save.days}.` } else note=`Practice run. Your score for today is ${num(save.daily.score)}.` }
+  keep(); const won=HATS.find(h=>h.need>before&&h.need<=total()); if(won)note+=(note?' ':'')+`You unlocked the ${won.name.toLowerCase()}!`;
+  $('wt').textContent=l.endless?(win?'You outran it!':'Gotcha!'):win?(n===3?'Perfect munching!':n===2?'Yum!':'All gobbled up'):'Gotcha!';
+  $('pts').textContent=num(pts); $('goals').hidden=!win||!!l.endless; $('goals').innerHTML=goals.map(q=>`<li class="${q[0]?'on':''}">${star(q[0],26)}${q[1]}</li>`).join('');
+  $('wp').textContent=(l.endless?`${fmt(secs)} on the run. `:win?`${fmt(secs)}. `:`The gator got you ${Math.round(far/(l.path.length-1)*100)}% of the way. `)+note;
+  $('copy').hidden=l.kind!=='daily'; $('copy').textContent='Copy result';
+  const next=win&&l.kind==='level'&&l.id<LEVELS.length-1; $('next').textContent=next?'Next level':'Try again'; $('next').dataset.go=next?l.id+1:''; $('again').textContent=next?'Play again':'All levels'; $('again').dataset.home=next?'':1;
+  setTimeout(()=>{if(done&&L===l)$('win').hidden=false},win?650:900);
+}
+
+/* ---------- Input ---------- */
+cv.addEventListener('pointerdown',e=>{
+  e.preventDefault(); wake(); if(!L||done)return;
+  if(pid!==null&&!(e.pointerType==='pen'&&ptype!=='pen'))return;   // a pencil always wins over a resting palm
+  [rx,ry]=raw(e); const [x,y]=board(rx,ry); 
+  if(L.kind==='draw'){ pid=e.pointerId; ptype=e.pointerType; stroke=[[x,y]]; $('tools').hidden=true; $('hint').textContent=''; try{cv.setPointerCapture(pid)}catch{} return }
+  R=L.r*(e.pointerType==='touch'?1.2:1); if(Math.min(gap(L.path[head],x,y),gap(L.path[rest()],x,y))>R*1.6)return;
+  pid=e.pointerId; ptype=e.pointerType; on=false; try{cv.setPointerCapture(pid)}catch{} touch(...L.path[head]); glide(x,y);
+});
+cv.addEventListener('pointermove',e=>{
+  if(e.pointerId!==pid||!L||done)return; e.preventDefault();
+  const list=e.getCoalescedEvents?.()||[];
+  for(const c of list.length?list:[e]){ [rx,ry]=raw(c); const [x,y]=board(rx,ry);
+    if(L.kind==='draw'){ const p=[Math.max(45,Math.min(W-45,x)),Math.max(45,Math.min(H-45,y))]; if(gap(stroke[stroke.length-1],...p)>=16)stroke.push(p) } else glide(x,y) }
+});
+const lift=e=>{ if(e.pointerId!==pid)return; pid=null; on=false; if(L?.kind==='draw'){ const ok=stroke.length*16>600; $('tools').hidden=!ok; $('hint').textContent=ok?'':'Make it a bit longer. Draw it in one go, without lifting.'; if(!ok)stroke=[] } };
+cv.addEventListener('pointerup',lift); cv.addEventListener('pointercancel',lift);
+for(const t of['touchstart','touchmove'])$('game').addEventListener(t,e=>{if(e.target===cv)e.preventDefault()},{passive:false});
+document.addEventListener('contextmenu',e=>e.preventDefault());
+
+/* ---------- Drawing ---------- */
+function line(a,b,w,col,alpha=1){ const P=L.path; if(b<=a||alpha<=0)return; cx.beginPath(); for(let i=a;i<=b;i++){const [x,y]=flip(...P[i]);i===a?cx.moveTo(x,y):cx.lineTo(x,y)} cx.globalAlpha=alpha; cx.strokeStyle=col; cx.lineWidth=w; cx.stroke(); cx.globalAlpha=1 }
+const dot=(x,y,r,c)=>{cx.beginPath();cx.arc(x,y,r,0,7);cx.fillStyle=c;cx.fill()};
+function label(s,p,q){ const a=flip(...p),b=flip(...q),d=Math.hypot(a[0]-b[0],a[1]-b[1])||1,w=tall?H:W,h=tall?W:H,o=L.r+24; cx.fillText(s,Math.max(38,Math.min(w-38,a[0]+(a[0]-b[0])/d*o)),Math.max(20,Math.min(h-20,a[1]+(a[1]-b[1])/d*o))) }
+const heading=(i,back,fwd)=>{const P=L.path,n=P.length-1,a=flip(...P[Math.max(0,i-back)]),b=flip(...P[Math.min(n,i+fwd)]);return Math.atan2(b[1]-a[1],b[0]-a[0])};
+const near=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
+function melon(x,y,s){ cx.save(); cx.translate(x,y); cx.rotate(-.35); cx.scale(s,s); for(const [r,c] of[[19,'#ffffff'],[16,'#2f8f46'],[13,'#d8f5b0'],[11,'#f0405a']]){cx.beginPath();cx.arc(0,-6,r,-.12,Math.PI+.12);cx.closePath();cx.fillStyle=c;cx.fill()} for(const [a,b] of[[-5,-2],[0,1],[5,-2]])dot(a,b,1.5,'#1d1a16'); cx.restore() }
+function pepper(x,y,s){ cx.save(); cx.translate(x,y); cx.rotate(.3); cx.scale(s,s); const p=new Path2D('M-9 -9Q0 -15 9 -8Q12 8 -8 20Q-2 6 -9 -9Z'); cx.lineWidth=7; cx.strokeStyle='#fff'; cx.stroke(p); cx.fillStyle='#e8252f'; cx.fill(p); cx.beginPath(); cx.moveTo(0,-11); cx.quadraticCurveTo(0,-19,7,-20); cx.lineWidth=4.5; cx.strokeStyle='#2f8f46'; cx.stroke(); cx.restore() }
+
+function draw(now,dt){
+  cx.setTransform(1,0,0,1,0,0); cx.clearRect(0,0,cv.width,cv.height); cx.setTransform(sc,0,0,sc,ox,oy); cx.lineCap=cx.lineJoin='round'; cx.textAlign='center'; cx.textBaseline='middle';
+  if(L.kind==='draw'){ if(stroke.length){ cx.beginPath(); stroke.forEach((p,i)=>{const [x,y]=flip(...p);i?cx.lineTo(x,y):cx.moveTo(x,y)}); cx.lineWidth=10; cx.strokeStyle=L.ink; cx.stroke() } return }
+  cx.translate(...flip(-camX,-camY));
+  const P=L.path,n=P.length-1,from=Math.round(shown),slip=now-lastSlip<650, lo=L.endless?Math.max(0,head-700):0, end=L.endless?Math.min(n,head+1000):n;
+  let vis=1,to=end; if(running&&!done){ if(L.blink)vis=Math.max(0,Math.min(1,.55+.95*Math.sin(secs*2.1+1))); if(L.ahead)to=Math.min(n,head+105) }
+  line(lo,to,L.r*2,'#fff',.2*Math.max(vis,.15)); line(lo,from,L.r*1.3,L.ink,.1);
+  for(const m of L.mud)if(m[0]<to)line(m[0],Math.min(to,m[1]),L.r*1.9,'#6b4423',.85);
+  if(done!=='win')line(from,to,10,L.ink,vis);
+  cx.fillStyle=L.ink; cx.font='24px "Dela Gothic One",Fredoka,sans-serif'; if(!L.endless){ label('Start',P[0],P[8]); label('End',P[n],P[n-8]); if(done!=='win'){ const [ex,ey]=flip(...P[n]); dot(ex,ey,14,L.ink); dot(ex,ey,6,L.bg) } }
+  for(const q of L.gates){ if(q.i<head||q.i>end)continue; const [x,y]=flip(...P[q.i]),o=open(q),w=L.r*1.25; cx.save(); cx.translate(x,y); cx.rotate(heading(q.i,4,4)+Math.PI/2);
+    if(!o||!running){ cx.lineCap='butt'; cx.lineWidth=15; cx.strokeStyle='#fff'; cx.beginPath(); cx.moveTo(-w,0); cx.lineTo(w,0); cx.stroke(); cx.lineWidth=10; cx.setLineDash([9,9]); cx.strokeStyle='#e0283f'; cx.beginPath(); cx.moveTo(-w,0); cx.lineTo(w,0); cx.stroke(); cx.setLineDash([]) }
+    for(const s of[-w,w]){ dot(s,0,11,'#fff'); dot(s,0,8,o&&running?'#2f9e4f':'#e0283f') } cx.restore() }
+  const bob=calm.matches?1:1+.07*Math.sin(now/240);
+  for(const i of L.items){ if(i.got||i.i<lo||i.i>end)continue; (i.t==='melon'?melon:pepper)(...flip(i.x,i.y),L.r/27*bob) }
+  for(const b of bits)dot(...flip(b.x,b.y),b.l,L.ink);
+  // Smudge
+  const at=on?[px,py]:P[done==='win'?n:done?Math.max(0,head-9):rest()],[hx,hy]=flip(...at);
+  if(!on&&!done){ const k=calm.matches?.5:(now/900)%1; cx.beginPath(); cx.arc(hx,hy,L.r*(1.15+k*.7),0,7); cx.globalAlpha=1-k; cx.lineWidth=5; cx.strokeStyle=L.ink; cx.stroke(); cx.globalAlpha=1 }
+  if(on&&ptype==='touch'){ cx.beginPath(); cx.arc(hx,hy,R,0,7); cx.lineWidth=3; cx.globalAlpha=.4; cx.strokeStyle=L.ink; cx.stroke(); cx.globalAlpha=1 }
+  if(hot>0&&!done)for(let i=0;i<5;i++){ const a=ang+Math.PI+(Math.random()-.5)*.7,d=L.r*(1.1+Math.random()*1.5); dot(hx+Math.cos(a)*d,hy+Math.sin(a)*d,L.r*(.12+Math.random()*.25),['#ff5a1f','#ffc02e','#fff1a8'][i%3]) }
+  // turn to face along the line; flip instead of ever going upside down
+  ang+=near(ang,done==='win'?0:heading(from,10,8))*Math.min(1,dt*16);
+  if(Math.abs(Math.cos(ang))>.2)side=Math.sign(Math.cos(ang)); face+=(side-face)*Math.min(1,dt*18);
+  jaw+=((on?.5-.5*Math.cos(chew/40*2*Math.PI):done?0:.35+(calm.matches?0:.15*Math.sin(now/350)))-jaw)*Math.min(1,dt*30);
+  const k=L.r/60,lost=done==='lose',fly=lost?Math.min(1,endAt/.8):0,hop=done==='win'&&!calm.matches?Math.abs(Math.sin(now/130))*22:lost?Math.sin(fly*Math.PI)*170:0;
+  const chomper=()=>{ cx.save(); cx.translate(hx+fly*90*side,hy-hop+fly*20); cx.rotate(ang+(slip&&!calm.matches?Math.sin(now/35)*.25:0)+(calm.matches?0:fly*12.56)); cx.scale(k,k*(Math.abs(face)<.15?.15*side:face)); cx.drawImage(slip||lost?DIZZY:CHOMP[Math.max(0,Math.min(5,Math.round(jaw*5)))],-14-78,-46-86,196,201); cx.restore() };
+  // the gator
+  if(gOut){ const gi=Math.min(n,Math.floor(g)),[gx,gy]=flip(...P[gi]); gAng+=near(gAng,heading(gi,10,10))*Math.min(1,dt*12); const s=Math.abs(Math.cos(gAng))>.2?Math.sign(Math.cos(gAng)):Math.sign(gFace)||1; gFace+=(s-gFace)*Math.min(1,dt*14);
+    const q=L.r/62*gPop,snap=lost?Math.max(0,1-endAt*6):gStun?.15:.5+.5*Math.sin(now/(110-60*danger())); cx.save(); cx.translate(gx,gy); cx.rotate(gAng+(gStun&&!calm.matches?Math.sin(now/40)*.12:0)); cx.scale(q,q*(Math.abs(gFace)<.15?.15*s:gFace)); cx.drawImage(GATOR[Math.round(snap*5)],-12-118,-22-64,236,150); cx.restore();
+    if(gStun)for(let i=0;i<3;i++){ cx.globalAlpha=.5; dot(gx+Math.sin(now/200+i*2)*14,gy-L.r-((now/12+i*16)%46),7,'#5b5b5b'); cx.globalAlpha=1 } }
+  chomper();
+  cx.font='26px "Dela Gothic One",Fredoka,sans-serif'; for(const p of pops){ const [x,y]=flip(p.x,p.y),[lx,ty]=flip(camX,camY); const X=Math.max(lx+90,Math.min(lx+(tall?H:W)-90,x)); cx.globalAlpha=Math.min(1,2-p.t*2); cx.lineWidth=7; cx.strokeStyle='#fff'; cx.strokeText(p.s,X,y-L.r*1.5-p.t*46); cx.fillStyle='#1d1a16'; cx.fillText(p.s,X,y-L.r*1.5-p.t*46); cx.globalAlpha=1 }
+  const dg=danger(); $('dang').style.opacity=(dg*(calm.matches?.6:.65+.25*Math.sin(now/90))).toFixed(2); if(dg>.25&&now-lastBeat>620-330*dg){lastBeat=now;tone(72,0,.12,'sine',46)}
+}
+function frame(now){
+  requestAnimationFrame(frame); const dt=Math.min(.05,(now-prev)/1000); prev=now;
+  if(!L){ if(!calm.matches){const j=Math.round((.5-.5*Math.cos(now/130))*5); if(j!==homeJaw){homeJaw=j;homeKids.forEach((q,i)=>q.setAttribute('visibility',i===j?'visible':'hidden'))}} return }
+  step(dt); if(L)draw(now,dt);
+}
+
+/* ---------- Buttons ---------- */
+const play=i=>start(LEVELS[i]), pick=e=>{const b=e.target.closest('button');if(b)play(+b.dataset.l)}, pad=()=>start({kind:'draw',id:'draw',name:'Draw your line',bg:'#ffffff',ink:'#1d1a16',r:27,tip:'Draw one long line without lifting. It can cross itself.'});
+const redo=()=>L.kind==='endless'?start(endlessLevel()):start(L);
+$('grid').addEventListener('click',pick); $('grid2').addEventListener('click',pick); $('play').addEventListener('click',()=>play(+$('play').dataset.l));
+$('daily').addEventListener('click',()=>start(dailyLevel())); $('endless').addEventListener('click',()=>start(endlessLevel()));
+$('mine').addEventListener('click',()=>{ if(!save.mine)return pad(); start(mineLevel()); $('tools').hidden=false; $('use').hidden=true });
+$('use').addEventListener('click',()=>{ save.mine=stroke.filter((_,i)=>i%2===0||i===stroke.length-1).map(p=>p.map(Math.round).join()).join(' '); keep(); start(mineLevel()) });
+$('fresh').addEventListener('click',()=>{ $('use').hidden=false; pad() });
+$('hats').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled){save.hat=+b.dataset.h;keep();dress();hats();wake();tone(520,0,.12,'triangle',780)}});
+$('back').addEventListener('click',home); $('redo').addEventListener('click',redo);
+$('next').addEventListener('click',()=>$('next').dataset.go?play(+$('next').dataset.go):redo()); $('again').addEventListener('click',()=>$('again').dataset.home?home():redo());
+$('copy').addEventListener('click',()=>{ const d=save.daily,t=`Smudge Daily Line ${d.day}\n${'⭐'.repeat(d.n)||'🐊 Caught!'} ${num(d.score)} points`; navigator.clipboard?.writeText(t).then(()=>{$('copy').textContent='Copied'},()=>{$('copy').textContent='Could not copy'}) });
+$('snd').addEventListener('click',()=>{save.mute=!save.mute;keep();$('wav').style.opacity=save.mute?0:1;$('snd').setAttribute('aria-label',save.mute?'Sound is off':'Sound is on')});
+const ro=new ResizeObserver(size); ro.observe(cv);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){on=false;pid=null}});
+
+dress();
+window.claude?.hot?.snapshot?.(()=>({lv:L?.kind==='level'?L.id:null}));
+const boot=d=>{ home(); if(d&&d.lv!=null&&LEVELS[d.lv])play(d.lv); requestAnimationFrame(frame) };
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
+/* Lets a script play the game to check that every level can be finished. */
+window.smudgeTest={LEVELS,start,home,dailyLevel,endlessLevel,step,state:()=>({head,far,slips,done,melons,score:Math.round(score),secs,g,camX,R:L?.r,n:L?.path?.length}),
+  grab(){pid=1;ptype='mouse';R=L.r;this.aim(...L.path[head]);touch(...L.path[head])}, aim(x,y){const [a,b]=flip(x-camX,y-camY);rx=a*sc+ox;ry=b*sc+oy}, held:()=>on, items:()=>L.items, path:()=>L.path};
+}
+</script>
+</body>
+</html>
